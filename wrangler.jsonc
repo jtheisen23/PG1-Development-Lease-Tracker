@@ -3,6 +3,8 @@
   // API + extraction pipeline run here; the React UI is served as static assets.
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "pg1-lease-tracker",
+  // Cloudflare account "PG1 Development Lease Tracker": deploys go here and nowhere else.
+  "account_id": "51f391fbb47d441d7549d1a9fff4a732",
   "main": "src/worker/index.ts",
   "compatibility_date": "2026-11-01",
   "compatibility_flags": ["nodejs_compat"],
