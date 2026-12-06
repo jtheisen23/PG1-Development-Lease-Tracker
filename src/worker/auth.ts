@@ -115,6 +115,10 @@ export const requireUser: MiddlewareHandler<AppBindings> = async (c, next) => {
   if (c.req.method !== "GET" && c.req.method !== "HEAD" && c.req.header("X-Requested-With") !== "fetch") {
     return c.json({ error: "Missing X-Requested-With header" }, 403);
   }
+  // A temporary password set by an admin must be replaced before anything else.
+  if (user.must_change_password && !new URL(c.req.url).pathname.startsWith("/api/auth/")) {
+    return c.json({ error: "Choose a new password first (Settings → change password)." }, 403);
+  }
   c.set("user", user);
   await next();
 };

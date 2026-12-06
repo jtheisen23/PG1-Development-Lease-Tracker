@@ -5,8 +5,8 @@
   "type": "module",
   "description": "PG1 Development & Lease Tracker: lease abstraction, critical dates, alerts and review workflow (LeaseCake replacement).",
   "scripts": {
-    "dev": "npm run db:migrate:local && concurrently -k -n api,web \"wrangler dev --port 8787\" \"vite --port 5173\"",
-    "dev:api": "wrangler dev --port 8787",
+    "dev": "npm run db:migrate:local && mkdir -p dist/client && concurrently -k -n api,web \"wrangler dev --port 8787\" \"vite --port 5173\"",
+    "dev:api": "mkdir -p dist/client && wrangler dev --port 8787",
     "dev:web": "vite --port 5173",
     "build": "vite build",
     "typecheck": "tsc -p tsconfig.json --noEmit",

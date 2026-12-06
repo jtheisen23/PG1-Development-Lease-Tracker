@@ -12,7 +12,7 @@ import {
   REVIEW_VERIFIED,
   VERIFICATION_DOCUMENT,
 } from "../../shared/constants";
-import { computeCriticalDate, withCleanupComputed } from "../../shared/computed";
+import { computeCriticalDate, isDocumentVerified, withCleanupComputed } from "../../shared/computed";
 import type { CleanupRow, CriticalDateRow, LeaseTermRow, RentRow } from "../../shared/types";
 import { actorName, requireEditor, requireVerifier } from "../auth";
 import { all, audit, computedByStore, first, getLocation, nowIso, run, same, trackerToday, type AuditEntry } from "../db";
@@ -183,6 +183,9 @@ criticalDateRoutes.patch("/:id", requireEditor, async (c) => {
       changes.resolved_at = null;
     }
   }
+  // Recording the source document on an unverified row makes it verified (and eligible for Alerts).
+  if (changes.source && cur.event_type !== EVENT_LC_ONLY && !isDocumentVerified(cur)) changes.verification = VERIFICATION_DOCUMENT;
+  if (changes.source === null && isDocumentVerified(cur)) changes.verification = "Unverified (source removed)";
   const entries = diffAudit(actorName(user), "critical_dates", id, cur.store_id, cur, changes);
   await updateRow(c.env.DB, "critical_dates", "event_id", id, changes);
   await audit(c.env.DB, entries);

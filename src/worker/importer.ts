@@ -231,7 +231,8 @@ export function mapWorkbook(sheets: Record<string, SheetIn>): Mapped {
         if (spec.kind === "date") {
           const t = typeof c === "number" ? null : cellText(c);
           const d = normalizeDate(t);
-          if (t && !d) out.warnings.push(`${sheetName}: "${t}" in ${spec.field} is not a full date; left blank.`);
+          if (typeof c === "number") out.warnings.push(`${sheetName}: ${c} in ${spec.field} is a number, not a date (format the column as a date in the sheet); left blank.`);
+          else if (t && !d) out.warnings.push(`${sheetName}: "${t}" in ${spec.field} is not a full date; left blank.`);
           rec[spec.field] = d;
         } else if (spec.kind === "number") {
           rec[spec.field] = cellNumber(c);

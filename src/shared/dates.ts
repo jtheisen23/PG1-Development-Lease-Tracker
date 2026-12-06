@@ -74,7 +74,6 @@ export function normalizeDate(value: unknown): string | null {
   }
   const s = String(value).trim();
   if (!s) return null;
-  if (isIsoDate(s)) return s;
   const iso = /^(\d{4})-(\d{1,2})-(\d{1,2})(?:[T ].*)?$/.exec(s);
   if (iso) return pad(iso[1], iso[2], iso[3]);
   const us = /^(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})$/.exec(s);
@@ -82,8 +81,10 @@ export function normalizeDate(value: unknown): string | null {
     const year = us[3].length === 2 ? `20${us[3]}` : us[3];
     return pad(year, us[1], us[2]);
   }
-  const named = Date.parse(s);
-  if (!Number.isNaN(named) && /[a-z]/i.test(s) && /\d{4}/.test(s)) {
+  const named = Date.parse(s.replace(/(\d)(st|nd|rd|th)\b/gi, "$1").replace(/\bday of\b/i, ""));
+  // Named months need an explicit day too: "May 2029" is incomplete and must stay blank.
+  const hasDay = /(?:^|[^\d])\d{1,2}(?:st|nd|rd|th)?(?:[^\d]|$)/i.test(s.replace(/\d{4}/g, " "));
+  if (!Number.isNaN(named) && /[a-z]/i.test(s) && /\d{4}/.test(s) && hasDay) {
     const dt = new Date(named);
     return pad(String(dt.getFullYear()), String(dt.getMonth() + 1), String(dt.getDate()));
   }

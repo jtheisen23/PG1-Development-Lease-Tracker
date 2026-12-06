@@ -1,6 +1,8 @@
 import { Hono } from "hono";
 import {
   canVerify,
+  EVENT_LEASE_EXPIRATION,
+  EVENT_RENEWAL_NOTICE,
   LOCATION_DATE_FIELDS,
   LOCATION_EDITABLE_FIELDS,
   LOCATION_NUMBER_FIELDS,
@@ -158,8 +160,48 @@ locationRoutes.patch("/:storeId", requireEditor, async (c) => {
     storeId,
   );
   await audit(c.env.DB, entries);
-  return c.json({ ok: true, changed: cols.length });
+  const synced = await syncCriticalDates(c.env.DB, { ...cur, ...changes } as LocationRow, changes, actorName(user));
+  return c.json({ ok: true, changed: cols.length, critical_dates: synced });
 });
+
+/**
+ * Keep Critical Dates (which feeds Alerts) in step with a manual edit of the expiration or notice
+ * deadline on Locations. An open row for the event is moved to the new date; if there is none, an
+ * unverified row is added (it shows on Alerts once a source document is recorded on it).
+ */
+async function syncCriticalDates(db: D1Database, loc: LocationRow, changes: Record<string, unknown>, actor: string): Promise<string[]> {
+  const notes: string[] = [];
+  const pairs = [
+    ["lease_expiration", EVENT_LEASE_EXPIRATION, "EXP"],
+    ["renewal_notice_deadline", EVENT_RENEWAL_NOTICE, "NTC"],
+  ] as const;
+  for (const [field, eventType, code] of pairs) {
+    if (!(field in changes)) continue;
+    const value = (changes[field] as string | null) ?? null;
+    const open = await all<CriticalDateRow>(db, "SELECT * FROM critical_dates WHERE store_id = ? AND event_type = ? AND status = 'Open'", loc.store_id, eventType);
+    const entries: AuditEntry[] = [];
+    if (open.length) {
+      for (const row of open) {
+        if (same(row.event_date, value)) continue;
+        await run(db, "UPDATE critical_dates SET event_date = ?, updated_at = ? WHERE event_id = ?", value, nowIso(), row.event_id);
+        entries.push({ actor, actor_type: "user", entity: "critical_dates", entity_id: row.event_id, store_id: loc.store_id, field: "event_date", old_value: row.event_date, new_value: value, note: `Follows the ${field} edit on Locations` });
+        notes.push(`${eventType} row ${row.event_id} moved to ${value ?? "blank"}.`);
+      }
+    } else if (value) {
+      const id = `${loc.store_id}-${code}-${value}`;
+      await run(
+        db,
+        `INSERT OR IGNORE INTO critical_dates (event_id, store_id, location_name, event_type, event_date, notice_period, verification, landlord, source, action_note)
+         VALUES (?, ?, ?, ?, ?, ?, 'Unverified (entered on Locations, no source yet)', ?, NULL, ?)`,
+        id, loc.store_id, loc.location_name, eventType, value, loc.notice_period, loc.landlord, `Entered on Locations by ${actor}. Add the source document to show it on Alerts.`,
+      );
+      entries.push({ actor, actor_type: "user", entity: "critical_dates", entity_id: id, store_id: loc.store_id, field: "event_date", new_value: value, note: "Added from a Locations edit (unverified)" });
+      notes.push(`${eventType} row added as unverified: record its source document on Critical Dates so it appears on Alerts.`);
+    }
+    await audit(db, entries);
+  }
+  return notes;
+}
 
 /** Mason's sign-off: marks the row Verified (and optionally every pending Lease Terms row). */
 locationRoutes.post("/:storeId/verify", requireVerifier, async (c) => {

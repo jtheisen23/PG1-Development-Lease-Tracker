@@ -28,7 +28,11 @@ authRoutes.post("/setup", async (c) => {
   if (c.req.header("X-Requested-With") !== "fetch") return c.json({ error: "Missing X-Requested-With header" }, 403);
   const count = await first<{ n: number }>(c.env.DB, "SELECT COUNT(*) AS n FROM users");
   if ((count?.n ?? 0) > 0) throw new HttpError(409, "Setup is already complete. Sign in instead.");
-  const body = await jsonBody<{ email?: string; name?: string; password?: string }>(c);
+  const body = await jsonBody<{ email?: string; name?: string; password?: string; setup_code?: string }>(c);
+  // Optional SETUP_CODE secret: stops anyone else claiming the first admin account on a fresh deployment.
+  if (c.env.SETUP_CODE && String(body.setup_code ?? "").trim() !== c.env.SETUP_CODE) {
+    throw new HttpError(403, "The setup code is missing or wrong. It is the SETUP_CODE secret set when the app was deployed.");
+  }
   const email = str(body.email)?.toLowerCase();
   if (!email || !email.includes("@")) throw bad("Enter a valid email.");
   const pwErr = validatePassword(body.password);

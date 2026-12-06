@@ -1,5 +1,5 @@
-# Copy to .dev.vars for local development (never commit .dev.vars).
-# Claude API key used by the extraction pipeline. Get one at https://console.anthropic.com
 ANTHROPIC_API_KEY=
-# Set to "fixture" to run the extraction pipeline with canned results (no API calls, no cost).
+# Optional. When set, the first-run setup screen asks for it.
+SETUP_CODE=
+# Uncomment to run the demo extractor instead of Claude (no API key needed; values are placeholders).
 # EXTRACTION_MODE=fixture

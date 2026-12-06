@@ -74,6 +74,16 @@ documentRoutes.post("/", requireEditor, async (c) => {
 
   const created: number[] = [];
   const now = nowIso();
+  // Same name and size already on file for this store: upload anyway, but say so.
+  const duplicates: string[] = [];
+  for (const file of files) {
+    const dup = await first<{ file_title: string }>(
+      c.env.DB,
+      "SELECT file_title FROM documents WHERE store_id = ? AND original_filename = ? AND size_bytes = ?",
+      storeId, file.name, file.size,
+    );
+    if (dup) duplicates.push(`${file.name} (already on file as ${dup.file_title})`);
+  }
   if (!files.length && link) {
     const title = str(form.get("file_title")) ?? link;
     const res = await run(
@@ -121,7 +131,7 @@ documentRoutes.post("/", requireEditor, async (c) => {
       }
     }
   }
-  return c.json({ ok: true, document_ids: created, run: runRow, run_error: runError });
+  return c.json({ ok: true, document_ids: created, run: runRow, run_error: runError, duplicates });
 });
 
 documentRoutes.patch("/:id", requireEditor, async (c) => {

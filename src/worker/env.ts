@@ -14,6 +14,8 @@ export interface Env {
   /** "claude" (default) or "fixture" (canned results for local demos and tests; never in production). */
   EXTRACTION_MODE?: string;
   ANTHROPIC_API_KEY?: string;
+  /** Optional: required to create the first admin account. */
+  SETUP_CODE?: string;
 }
 
 export type AppBindings = { Bindings: Env; Variables: { user: SessionUser } };
