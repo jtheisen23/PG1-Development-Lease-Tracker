@@ -1,0 +1,43 @@
+{
+  "name": "pg1-lease-tracker",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "PG1 Development & Lease Tracker: lease abstraction, critical dates, alerts and review workflow (LeaseCake replacement).",
+  "scripts": {
+    "dev": "npm run db:migrate:local && concurrently -k -n api,web \"wrangler dev --port 8787\" \"vite --port 5173\"",
+    "dev:api": "wrangler dev --port 8787",
+    "dev:web": "vite --port 5173",
+    "build": "vite build",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "db:migrate:local": "wrangler d1 migrations apply DB --local",
+    "db:migrate:remote": "wrangler d1 migrations apply DB --remote",
+    "deploy": "npm run build && wrangler d1 migrations apply DB --remote && wrangler deploy",
+    "cf-typegen": "wrangler types src/worker/worker-configuration.d.ts"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.17.0",
+    "exceljs": "^4.4.0",
+    "fflate": "^0.8.3",
+    "hono": "^4.13.23",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.7",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261203.1",
+    "@types/better-sqlite3": "^9.6.0",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "better-sqlite3": "^13.2.0",
+    "concurrently": "^10.1.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.171.0"
+  }
+}

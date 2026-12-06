@@ -1,0 +1,45 @@
+{
+  // PG1 Development & Lease Tracker — standalone Cloudflare Worker.
+  // API + extraction pipeline run here; the React UI is served as static assets.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "pg1-lease-tracker",
+  "main": "src/worker/index.ts",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": "./dist/client",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "pg1-lease-tracker",
+      // Replace with the id printed by `wrangler d1 create pg1-lease-tracker`.
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "FILES",
+      "bucket_name": "pg1-lease-tracker-files"
+    }
+  ],
+  "workflows": [
+    {
+      "name": "pg1-lease-extraction",
+      "binding": "EXTRACTION",
+      "class_name": "ExtractionWorkflow"
+    }
+  ],
+  "vars": {
+    // America/New_York is the tracker's clock: day counts and urgency roll over at midnight Eastern.
+    "TRACKER_TIMEZONE": "America/New_York",
+    "CLAUDE_MODEL": "claude-opus-5-5",
+    // "claude" (default) calls the Claude API. "fixture" returns canned results for local demos/tests only.
+    "EXTRACTION_MODE": "claude"
+  },
+  "observability": { "enabled": true }
+}
