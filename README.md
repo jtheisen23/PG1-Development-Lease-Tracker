@@ -103,6 +103,10 @@ The tests run the real migration against SQLite. They cover the extraction rules
 
 To restrict who can reach the app at all, put it behind Cloudflare Access as well.
 
+**Live deployment:** https://pg1-lease-tracker.pg1dev.workers.dev (Cloudflare account "PG1 Development Lease Tracker"; `account_id` and `database_id` are already set in `wrangler.jsonc`). To ship an update, run `npm run deploy`.
+
+Deploying from a Claude cloud session: that environment's proxy replaces the `Authorization` header on every request to api.cloudflare.com. The static-asset upload step uses a one-time upload token in that header, so wrangler's asset upload fails with `401 Unauthorized`. The workaround: upload changed files through the Cloudflare connector (upload session, then `workers/assets/upload` with the session token), then run `wrangler deploy`. It reports "No updated asset files to upload" and deploys the Worker. Deploying from your own computer is not affected.
+
 ## Moving off the Google Sheet
 
 1. In the sheet: **File → Download → Microsoft Excel (.xlsx)**.

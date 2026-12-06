@@ -18,8 +18,7 @@
     {
       "binding": "DB",
       "database_name": "pg1-lease-tracker",
-      // Replace with the id printed by `wrangler d1 create pg1-lease-tracker`.
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "cf98f7da-4582-46b1-b104-5ac051ededec",
       "migrations_dir": "migrations"
     }
   ],
