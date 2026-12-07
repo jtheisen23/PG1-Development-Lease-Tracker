@@ -1,6 +1,6 @@
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { Layout } from "./components/Layout";
-import { Loading, ToastProvider } from "./components/ui";
+import { ErrorBoundary, Loading, ToastProvider } from "./components/ui";
 import { AlertsPage } from "./pages/Alerts";
 import { ActivityPage } from "./pages/Activity";
 import { ChangePasswordPage, LoginPage, SetupPage } from "./pages/Auth";
@@ -27,25 +27,27 @@ function Gate() {
   if (!meta) return <Loading />;
   return (
     <BrowserRouter>
-      <Layout>
-        <Routes>
-          <Route path="/" element={<AlertsPage />} />
-          <Route path="/review" element={<MonthlyReviewPage />} />
-          <Route path="/locations" element={<LocationsPage />} />
-          <Route path="/stores/:storeId" element={<StorePage />} />
-          <Route path="/lease-terms" element={<LeaseTermsPage />} />
-          <Route path="/critical-dates" element={<CriticalDatesPage />} />
-          <Route path="/rent" element={<RentPage />} />
-          <Route path="/documents" element={<DocumentsPage />} />
-          <Route path="/cleanup" element={<CleanupPage />} />
-          <Route path="/tabs/:tab" element={<TabPage />} />
-          <Route path="/import" element={<ImportExportPage />} />
-          <Route path="/users" element={<UsersPage />} />
-          <Route path="/settings" element={<SettingsPage />} />
-          <Route path="/activity" element={<ActivityPage />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </Layout>
+      <ErrorBoundary>
+        <Layout>
+          <Routes>
+            <Route path="/" element={<AlertsPage />} />
+            <Route path="/review" element={<MonthlyReviewPage />} />
+            <Route path="/locations" element={<LocationsPage />} />
+            <Route path="/stores/:storeId" element={<StorePage />} />
+            <Route path="/lease-terms" element={<LeaseTermsPage />} />
+            <Route path="/critical-dates" element={<CriticalDatesPage />} />
+            <Route path="/rent" element={<RentPage />} />
+            <Route path="/documents" element={<DocumentsPage />} />
+            <Route path="/cleanup" element={<CleanupPage />} />
+            <Route path="/tabs/:tab" element={<TabPage />} />
+            <Route path="/import" element={<ImportExportPage />} />
+            <Route path="/users" element={<UsersPage />} />
+            <Route path="/settings" element={<SettingsPage />} />
+            <Route path="/activity" element={<ActivityPage />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </Layout>
+      </ErrorBoundary>
     </BrowserRouter>
   );
 }

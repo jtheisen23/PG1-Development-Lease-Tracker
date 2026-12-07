@@ -12,7 +12,9 @@ export function RunCard({ run: initial, onFinished, defaultOpen }: { run: Run; o
   const [open, setOpen] = useState(!!defaultOpen);
   const active = run.status === "queued" || run.status === "running";
 
-  useEffect(() => setRun((r) => (initial.id !== r.id || initial.status !== r.status ? initial : r)), [initial]);
+  useEffect(() => {
+    setRun((r) => (initial.id !== r.id || initial.status !== r.status ? initial : r));
+  }, [initial]);
 
   useEffect(() => {
     if (!active && run.report !== undefined) return;
