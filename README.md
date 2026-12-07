@@ -105,7 +105,23 @@ To restrict who can reach the app at all, put it behind Cloudflare Access as wel
 
 The live deployment is behind Cloudflare Access (Zero Trust team `pg1dev`). Anyone with an `@pg1restaurants.com` email gets a one-time code by email, then sees the app's own sign-in. A sign-in lasts 7 days; if it expires while the app is open, the app reloads to sign in again. The Access application "PG1 Lease Tracker" is attached to the Worker itself, so the workers.dev URL, preview URLs and any custom domain added later are all covered. To change who gets in: Zero Trust → Access controls → Applications → PG1 Lease Tracker → Policies.
 
-**Live deployment:** https://pg1-lease-tracker.pg1dev.workers.dev (Cloudflare account "PG1 Development Lease Tracker"; `account_id` and `database_id` are already set in `wrangler.jsonc`). To ship an update, run `npm run deploy`.
+**Live deployment:** https://pg1-lease-tracker.pg1dev.workers.dev (Cloudflare account "PG1 Development Lease Tracker"; `account_id` and `database_id` are already set in `wrangler.jsonc`).
+
+### Automatic deploys
+
+GitHub Actions (`.github/workflows/deploy.yml`) typechecks and tests every push and pull request. When the repository's default branch changes, it then runs `npm run deploy`: build, apply any new D1 migrations, deploy the Worker. To ship an update, merge it into the default branch. To redeploy without a change, run the workflow by hand: **Actions → Test and deploy → Run workflow**, on the default branch.
+
+It needs one repository secret, `CLOUDFLARE_API_TOKEN`:
+
+1. In Cloudflare: **Manage account → Account API tokens → Create Token**, template **Edit Cloudflare Workers**.
+2. Add the permission **Account → D1 → Edit** (for migrations).
+3. Under **Account Resources**, choose only "PG1 Development Lease Tracker". Under **Zone Resources**, choose **All zones from an account** with that same account (the Worker has no routes, so this grants nothing today).
+4. Create it and copy the token.
+5. In GitHub: **Settings → Secrets and variables → Actions → New repository secret**, name `CLOUDFLARE_API_TOKEN`, paste the token.
+
+If a deploy fails with an authorization error, the log names the missing permission: add it to the token in Cloudflare.
+
+Deploying by hand still works: `npm run deploy`.
 
 Deploying from a Claude cloud session: that environment's proxy replaces the `Authorization` header on every request to api.cloudflare.com. The static-asset upload step uses a one-time upload token in that header, so wrangler's asset upload fails with `401 Unauthorized`. The workaround: upload changed files through the Cloudflare connector (upload session, then `workers/assets/upload` with the session token), then run `wrangler deploy`. It reports "No updated asset files to upload" and deploys the Worker. Deploying from your own computer is not affected.
 
