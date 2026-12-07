@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Component, createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ErrorInfo, type ReactNode } from "react";
 import { formatDate } from "../../shared/dates";
 import { REVIEW_PENDING, REVIEW_VERIFIED } from "../../shared/constants";
 
@@ -66,6 +66,34 @@ export function PageHead({ title, sub, actions }: { title: ReactNode; sub?: Reac
 
 export function Loading({ what = "Loading" }: { what?: string }) {
   return <div className="empty">{what}…</div>;
+}
+
+/**
+ * Shows a message with a Reload button instead of a blank screen when something on the page throws.
+ * Give it a key (such as the path) so that moving to another page clears the error.
+ */
+export class ErrorBoundary extends Component<{ children: ReactNode }, { error: Error | null }> {
+  state: { error: Error | null } = { error: null };
+  static getDerivedStateFromError(error: Error) {
+    return { error };
+  }
+  componentDidCatch(error: Error, info: ErrorInfo) {
+    console.error("Page error:", error, info.componentStack);
+  }
+  render() {
+    if (!this.state.error) return this.props.children;
+    return (
+      <div className="banner error" style={{ margin: 24 }}>
+        <div className="grow">
+          Something went wrong showing this page. Reload to try again; if it keeps happening, tell the admin what you clicked.
+          <div className="small muted">{this.state.error.message}</div>
+        </div>
+        <button className="small" onClick={() => window.location.reload()}>
+          Reload
+        </button>
+      </div>
+    );
+  }
 }
 
 export function ErrorBox({ error, onRetry }: { error: string; onRetry?: () => void }) {

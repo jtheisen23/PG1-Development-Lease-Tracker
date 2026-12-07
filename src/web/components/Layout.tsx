@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import { api } from "../api";
+import { ErrorBoundary } from "./ui";
 import { useSession } from "../session";
 
 interface Counts {
@@ -32,7 +33,10 @@ export function Layout({ children }: { children: ReactNode }) {
     return () => clearInterval(t);
   }, [loc.pathname]);
 
-  useEffect(() => window.scrollTo(0, 0), [loc.pathname]);
+  // Braces matter: newer browsers return a Promise from scrollTo, and React would call it as the cleanup.
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [loc.pathname]);
 
   const link = (to: string, label: string, count?: number) => (
     <NavLink to={to} end={to === "/"}>
@@ -101,7 +105,9 @@ export function Layout({ children }: { children: ReactNode }) {
           </button>
         </div>
       </aside>
-      <main className="main">{children}</main>
+      <main className="main">
+        <ErrorBoundary key={loc.pathname}>{children}</ErrorBoundary>
+      </main>
     </div>
   );
 }
