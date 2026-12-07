@@ -59,6 +59,18 @@ describe("mapWorkbook", () => {
     expect(book.sheetsUsed.Alerts).toContain("skipped");
     expect(book.generic).toEqual([{ tab: "Pipeline", columns: ["Deal", "Stage", "column_3"], rows: [{ Deal: "6125 Murfreesboro", Stage: "LOI", column_3: "extra" }] }]);
   });
+
+  it("reads a header that has a section label before a colon", () => {
+    const labelled = mapWorkbook({
+      Locations: {
+        headers: ["store_id", "LC cross-check (retired): lc_expiration", "lc_notice_deadline", "Notes: misc"],
+        rows: [["4012", "2032-01-31", "2031-07-31", "x"]],
+      },
+    });
+    expect(labelled.tables.locations[0]).toMatchObject({ store_id: "4012", lc_expiration: "2032-01-31", lc_notice_deadline: "2031-07-31" });
+    expect(labelled.warnings.join("\n")).not.toContain("lc_expiration");
+    expect(labelled.warnings.join("\n")).toContain('"Notes: misc"');
+  });
 });
 
 describe("links", () => {

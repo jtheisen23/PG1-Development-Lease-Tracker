@@ -214,7 +214,12 @@ export function mapWorkbook(sheets: Record<string, SheetIn>): Mapped {
       continue;
     }
     const spec = SPECS[key];
-    const colMap = sheet.headers.map((h) => spec[norm(String(h ?? ""))] ?? null);
+    // A header can carry a section label before a colon, e.g. "LC cross-check (retired): lc_expiration":
+    // if the whole header isn't a known column, try the part after the last colon.
+    const colMap = sheet.headers.map((h) => {
+      const text = String(h ?? "");
+      return spec[norm(text)] ?? (text.includes(":") ? spec[norm(text.slice(text.lastIndexOf(":") + 1))] : undefined) ?? null;
+    });
     const unknown = sheet.headers.filter((h, i) => h && !colMap[i]).map(String);
     if (unknown.length) out.warnings.push(`${sheetName}: ignored column(s) ${unknown.map((u) => `"${u}"`).join(", ")}`);
     if (!colMap.some((c) => c?.field === "store_id") && key !== "cleanup") {
