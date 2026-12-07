@@ -103,6 +103,8 @@ The tests run the real migration against SQLite. They cover the extraction rules
 
 To restrict who can reach the app at all, put it behind Cloudflare Access as well.
 
+The live deployment is behind Cloudflare Access (Zero Trust team `pg1dev`). Anyone with an `@pg1restaurants.com` email gets a one-time code by email, then sees the app's own sign-in. A sign-in lasts 7 days; if it expires while the app is open, the app reloads to sign in again. The Access application "PG1 Lease Tracker" is attached to the Worker itself, so the workers.dev URL, preview URLs and any custom domain added later are all covered. To change who gets in: Zero Trust → Access controls → Applications → PG1 Lease Tracker → Policies.
+
 **Live deployment:** https://pg1-lease-tracker.pg1dev.workers.dev (Cloudflare account "PG1 Development Lease Tracker"; `account_id` and `database_id` are already set in `wrangler.jsonc`). To ship an update, run `npm run deploy`.
 
 Deploying from a Claude cloud session: that environment's proxy replaces the `Authorization` header on every request to api.cloudflare.com. The static-asset upload step uses a one-time upload token in that header, so wrangler's asset upload fails with `401 Unauthorized`. The workaround: upload changed files through the Cloudflare connector (upload session, then `workers/assets/upload` with the session token), then run `wrangler deploy`. It reports "No updated asset files to upload" and deploys the Worker. Deploying from your own computer is not affected.

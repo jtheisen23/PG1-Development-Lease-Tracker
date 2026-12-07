@@ -22,6 +22,8 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
   const init: RequestInit = {
     method,
     credentials: "same-origin",
+    // The API never redirects. A redirect means Cloudflare Access wants the user to sign in again.
+    redirect: "manual",
     headers: { "X-Requested-With": "fetch", Accept: "application/json" },
   };
   if (body instanceof FormData) init.body = body;
@@ -30,6 +32,11 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
     init.body = JSON.stringify(body);
   }
   const res = await fetch(`/api${path}`, init);
+  if (res.type === "opaqueredirect") {
+    // The Cloudflare Access session has expired: reload so the browser goes through its sign-in.
+    window.location.reload();
+    throw new ApiError(401, "Your sign-in has expired. Reloading…");
+  }
   const text = await res.text();
   let data: unknown = null;
   try {
