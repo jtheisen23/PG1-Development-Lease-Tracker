@@ -109,6 +109,8 @@ The live deployment is behind Cloudflare Access (Zero Trust team `pg1dev`). Anyo
 
 Deploying from a Claude cloud session: that environment's proxy replaces the `Authorization` header on every request to api.cloudflare.com. The static-asset upload step uses a one-time upload token in that header, so wrangler's asset upload fails with `401 Unauthorized`. The workaround: upload changed files through the Cloudflare connector (upload session, then `workers/assets/upload` with the session token), then run `wrangler deploy`. It reports "No updated asset files to upload" and deploys the Worker. Deploying from your own computer is not affected.
 
+Files too large to pass to the connector inline (the JS bundles) can be staged first, with the owner's OK: put each one in the `pg1-lease-tracker-files` bucket at `_deploy-tmp/<hash>` through the R2 REST API (a plain request from the session, so the proxy's credentials apply), have the connector read them from there for the upload, and delete `_deploy-tmp/` afterwards. Hashes are wrangler's: the first 32 hex characters of BLAKE3 over the file's base64 contents followed by its extension.
+
 ## Moving off the Google Sheet
 
 1. In the sheet: **File → Download → Microsoft Excel (.xlsx)**.
